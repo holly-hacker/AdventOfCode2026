@@ -8,7 +8,7 @@ macro_rules! gen_benchmarks {
             paste::paste! {
                 #[cfg(feature = "day" $day_index)]
                 pub fn [<day_ $day_index _benches>](c: &mut criterion::Criterion) {
-                    use criterion::black_box;
+                    use std::hint::black_box;
                     use aoc2024::*;
 
                     c.bench_function(&format!("Day {} silver (sample)", stringify!($day_index)), |b| {
@@ -49,5 +49,5 @@ macro_rules! gen_benchmarks {
 }
 
 gen_benchmarks! {
-    // 01,
+    01,
 }

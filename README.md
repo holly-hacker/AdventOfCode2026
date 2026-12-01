@@ -1,6 +1,6 @@
-# Advent of Code 2024
+# Advent of Code 2026
 
-This repository houses my solutions for [Advent of Code 2024](https://adventofcode.com/2024). You can run all solutions
+This repository houses my solutions for [Advent of Code 2026](https://adventofcode.com/2026). You can run all solutions
 using `cargo run`, or run a specific solution using `cargo run --no-default-features --features day01`.
 
 All input files are embedded in the binary and there is currently no way to swap them out at runtime.

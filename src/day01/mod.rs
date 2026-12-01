@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use crate::{utils, SolutionGold, SolutionSilver};
 
 pub struct Day;
@@ -10,29 +8,33 @@ impl SolutionSilver<usize> for Day {
     const INPUT_REAL: &'static str = include_str!("input_real.txt");
 
     fn calculate_silver(input: &str) -> usize {
-        let mut hashmap = HashMap::new();
+        // direct-address table is a lot faster than hashmap for this few keys
+        let mut map = [0u32; 1000];
         input
             .trim_end_matches('\n')
             .split('\n')
             .map(utils::fast_parse_int)
-            .for_each(|num| {
-                hashmap.entry(num).and_modify(|e| *e += 1).or_insert(1);
+            .for_each(|num| map[num] += 1);
+
+        let [a, b, c] = map
+            .into_iter()
+            .enumerate()
+            .fold([(0, 0); 3], |acc, (k, v)| {
+                // most common case is no change, so optimize for that by checking lowest number first
+                if v > acc[2].1 {
+                    if v > acc[1].1 {
+                        if v > acc[0].1 {
+                            [(k, v), acc[0], acc[1]]
+                        } else {
+                            [acc[0], (k, v), acc[1]]
+                        }
+                    } else {
+                        [acc[0], acc[1], (k, v)]
+                    }
+                } else {
+                    acc
+                }
             });
-
-        let [a, b, c] = hashmap.into_iter().fold([(0, 0); 3], |mut acc, (k, v)| {
-            if v > acc[0].1 {
-                acc[2] = acc[1];
-                acc[1] = acc[0];
-                acc[0] = (k, v);
-            } else if v > acc[1].1 {
-                acc[2] = acc[1];
-                acc[1] = (k, v);
-            } else if v > acc[2].1 {
-                acc[2] = (k, v);
-            }
-
-            acc
-        });
 
         a.0 * b.0 * c.0
     }
@@ -40,31 +42,32 @@ impl SolutionSilver<usize> for Day {
 
 impl SolutionGold<usize, usize> for Day {
     fn calculate_gold(input: &str) -> usize {
-        let mut hashmap = HashMap::new();
+        // direct-address table is a lot faster than hashmap for this few keys
+        let mut map = [0u32; 1000];
         input
             .trim_end_matches('\n')
             .split('\n')
             .map(utils::fast_parse_int)
-            .for_each(|num| {
-                hashmap.entry(num).and_modify(|e| *e += 1).or_insert(1);
-            });
+            .for_each(|num| map[num] += 1);
 
-        let [a, b, c] = hashmap
-            .into_iter()
-            .fold([(0, usize::MAX); 3], |mut acc, (k, v)| {
-                if v < acc[0].1 {
-                    acc[2] = acc[1];
-                    acc[1] = acc[0];
-                    acc[0] = (k, v);
-                } else if v < acc[1].1 {
-                    acc[2] = acc[1];
-                    acc[1] = (k, v);
-                } else if v < acc[2].1 {
-                    acc[2] = (k, v);
+        let [a, b, c] = map.into_iter().enumerate().filter(|&(_, x)| x != 0).fold(
+            [(0, u32::MAX); 3],
+            |acc, (k, v)| {
+                if v < acc[2].1 {
+                    if v < acc[1].1 {
+                        if v < acc[0].1 {
+                            [(k, v), acc[0], acc[1]]
+                        } else {
+                            [acc[0], (k, v), acc[1]]
+                        }
+                    } else {
+                        [acc[0], acc[1], (k, v)]
+                    }
+                } else {
+                    acc
                 }
-
-                acc
-            });
+            },
+        );
 
         a.0 * b.0 * c.0
     }

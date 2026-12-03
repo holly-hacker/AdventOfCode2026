@@ -51,7 +51,7 @@ day23 = []
 day24 = []
 day25 = []
 default = [
-    "day02",
+    "day03",
 ]
 profile = []
 

@@ -58,50 +58,42 @@ impl SolutionGold<usize, usize> for Day {
 
         // loop over inputs, assume top left corner, then check other 3 corners
         let mut count = 0;
-        for top_left in input
+        for corner_1_index in input
             .iter()
             .enumerate()
             .filter_map(|(i, &x)| (x == b'#').then_some(i))
         {
-            let x = top_left % stride;
-            let y = top_left / stride;
-
-            let x_range = 1..(width - x); // same x means we selected the wrong corner
-            let y_range = 0..(height - y);
+            let x = corner_1_index % stride;
+            let y = corner_1_index / stride;
 
             // loop over possible positions for next corner
-            for offs_y in y_range {
-                for offs_x in x_range.clone() {
-                    let corner_2_x = x + offs_x;
-                    let corner_2_y = y + offs_y;
+            let y_range_max = (height - y).min(x + 1);
+            for offs_y in 0..y_range_max {
+                debug_assert!(x >= offs_y); // enforced by `.min` on `y_range`
 
+                let corner_2_y = y + offs_y;
+                let corner_4_x = x - offs_y;
+
+                let x_range_max = (width - x).min(height - y - offs_y);
+
+                for offs_x in 1..x_range_max {
+                    debug_assert!(y + offs_x + offs_y < height);
+
+                    // for some reason, merging these checks makes the code slower?
+                    let corner_2_x = x + offs_x;
                     if input[corner_2_x + corner_2_y * stride] != b'#' {
                         continue;
                     }
 
-                    // check the third/bottom corner
-                    let corner_3_y = corner_2_y + offs_x;
-                    if corner_3_y >= height {
-                        continue; // oob
-                    }
-
-                    let Some(corner_3_x) = corner_2_x.checked_sub(offs_y) else {
-                        continue; // oob
-                    };
-
-                    if input[corner_3_x + corner_3_y * stride] != b'#' {
-                        continue; // not a #
-                    }
-
-                    // check the fourth/left corner
-                    let Some(corner_4_x) = corner_3_x.checked_sub(offs_x) else {
-                        continue;
-                    };
-
                     let corner_4_y = y + offs_x;
-
                     if input[corner_4_x + corner_4_y * stride] != b'#' {
-                        continue; // not a #
+                        continue;
+                    }
+
+                    let corner_3_x = corner_4_x + offs_x;
+                    let corner_3_y = corner_2_y + offs_x;
+                    if input[corner_3_x + corner_3_y * stride] != b'#' {
+                        continue;
                     }
 
                     count += 1;

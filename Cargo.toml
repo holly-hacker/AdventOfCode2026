@@ -6,6 +6,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+bstr = "1.14.0"
 paste = "1"
 
 [dev-dependencies]
@@ -51,7 +52,7 @@ day23 = []
 day24 = []
 day25 = []
 default = [
-    "day03",
+    "day04",
 ]
 profile = []
 

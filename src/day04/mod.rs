@@ -1,5 +1,3 @@
-use bstr::ByteSlice;
-
 use crate::{SolutionGold, SolutionSilver};
 
 pub struct Day;
@@ -14,9 +12,14 @@ impl SolutionSilver<usize> for Day {
             .as_bytes()
             .trim_suffix(b"\n")
             .split(|&x| x == b'\n')
-            .map(|input_line| {
-                // leading and trailing wildcards don't affect count
-                let line = input_line.trim_with(|c| c == '?');
+            .map(|mut line| {
+                // leading and trailing wildcards don't affect count, trim those
+                while let [b'?', rest @ ..] = line {
+                    line = rest;
+                }
+                while let [rest @ .., b'?'] = line {
+                    line = rest;
+                }
 
                 // only wildcards or only 1 color means 1 instruction
                 if line.is_empty() || line.len() == 1 {
@@ -28,20 +31,19 @@ impl SolutionSilver<usize> for Day {
                     return if line[0] == line[1] { 1 } else { 2 };
                 }
 
-                // for now, assume a solution is always possible, so don't calculate len upper bound
+                // assume a solution is always possible, so don't calculate len upper bound
                 // for simplicity, don't calculate len lower bound
                 for pattern_len in 1..=line.len() {
-                    let mut pattern = vec![0u8; pattern_len];
-                    pattern.copy_from_slice(&line[..pattern_len]);
+                    let mut pattern = [0u8; 10];
+                    pattern[..pattern_len].copy_from_slice(&line[..pattern_len]);
 
-                    // TODO: could start at 1 actually
                     debug_assert_eq!(pattern[0], line[0]);
 
                     let mut valid = true;
-                    for i in 0..line.len() {
-                        if line[i] != b'?' && pattern[i % pattern_len] != line[i] {
+                    for (i, &b) in line.iter().enumerate().skip(pattern_len) {
+                        if b != b'?' && pattern[i % pattern_len] != b {
                             if pattern[i % pattern_len] == b'?' {
-                                pattern[i % pattern_len] = line[i];
+                                pattern[i % pattern_len] = b;
                             } else {
                                 valid = false;
                                 break;
@@ -56,9 +58,6 @@ impl SolutionSilver<usize> for Day {
 
                 unreachable!("unmatched")
             })
-            .inspect(|x| {
-                debug_assert!(*x > 0);
-            })
             .sum()
     }
 }
@@ -67,36 +66,29 @@ impl SolutionGold<usize, usize> for Day {
     const INPUT_SAMPLE_GOLD: &'static str = include_str!("input_sample_gold.txt");
 
     fn calculate_gold(input: &str) -> usize {
-        let mut input = input.as_bytes().to_vec();
+        // trim junk and newlines
+        let mut input = input
+            .trim_end_matches('\n')
+            .trim_matches(|c| c == '?')
+            .as_bytes()
+            .to_vec();
         input.retain(|&x| x != b'\n');
 
-        // leading and trailing wildcards don't affect count
-        let line = input.trim_prefix(b"?").trim_suffix(b"?");
+        let mut pattern = vec![0u8; 16];
+        // assume a solution is always possible, so don't calculate len upper bound
+        // for simplicity, don't calculate len lower bound (could probably be set to 6?)
+        for pattern_len in 1..=input.len() {
+            if pattern_len > pattern.len() {
+                pattern.resize(pattern_len * 2, 0);
+            }
 
-        // only wildcards or only 1 color means 1 instruction
-        if line.is_empty() || line.len() == 1 {
-            return 1;
-        }
-
-        // trivial solution, can't have interior wildcards
-        if line.len() == 2 {
-            return if line[0] == line[1] { 1 } else { 2 };
-        }
-
-        // for now, assume a solution is always possible, so don't calculate len upper bound
-        // for simplicity, don't calculate len lower bound
-        for pattern_len in 1..=line.len() {
-            let mut pattern = vec![0u8; pattern_len];
-            pattern.copy_from_slice(&line[..pattern_len]);
-
-            // TODO: could start at 1 actually
-            debug_assert_eq!(pattern[0], line[0]);
+            pattern[..pattern_len].copy_from_slice(&input[..pattern_len]);
 
             let mut valid = true;
-            for i in 0..line.len() {
-                if line[i] != b'?' && pattern[i % pattern_len] != line[i] {
+            for (i, &b) in input.iter().enumerate().skip(pattern_len) {
+                if b != b'?' && b != pattern[i % pattern_len] {
                     if pattern[i % pattern_len] == b'?' {
-                        pattern[i % pattern_len] = line[i];
+                        pattern[i % pattern_len] = b;
                     } else {
                         valid = false;
                         break;
